@@ -22,6 +22,34 @@ namespace WebShop.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("WebShop.Api.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Categories");
+                });
+
             modelBuilder.Entity("WebShop.Api.Models.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -114,11 +142,14 @@ namespace WebShop.Api.Migrations
                     b.Property<bool>("Active")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("Category")
+                    b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -131,12 +162,33 @@ namespace WebShop.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("SpecialEndsUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("SpecialPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SpecialPriceCents")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SpecialStartsUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
 
                     b.HasIndex("Sku")
                         .IsUnique();
 
-                    b.ToTable("Products");
+                    b.HasIndex("IsFeatured", "Active");
+
+                    b.ToTable("Products", t =>
+                        {
+                            t.HasCheckConstraint("CK_Product_PriceCents_Positive", "\"PriceCents\" > 0");
+
+                            t.HasCheckConstraint("CK_Product_SpecialPercent_Range", "\"SpecialPercent\" IS NULL OR (\"SpecialPercent\" BETWEEN 1 AND 95)");
+                        });
                 });
 
             modelBuilder.Entity("WebShop.Api.Models.OrderItem", b =>
@@ -148,6 +200,22 @@ namespace WebShop.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("WebShop.Api.Models.Product", b =>
+                {
+                    b.HasOne("WebShop.Api.Models.Category", "Category")
+                        .WithMany("Products")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("WebShop.Api.Models.Category", b =>
+                {
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("WebShop.Api.Models.Order", b =>

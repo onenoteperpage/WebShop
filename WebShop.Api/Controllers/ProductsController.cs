@@ -22,27 +22,24 @@ public class ProductsController(AppDbContext db) : ControllerBase
             p.CategoryId,
             p.Category.Name,
             p.IsFeatured,
-            // computed (NotMapped) members are OK to project directly if you prefer to re-compute here:
-            // IsSpecialActive:
+            // IsSpecialActive (server-side computed in SQL)
             (p.SpecialPriceCents != null)
                 && (p.SpecialStartsUtc == null || DateTime.UtcNow >= p.SpecialStartsUtc)
                 && (p.SpecialEndsUtc == null || DateTime.UtcNow <= p.SpecialEndsUtc)
                 && (p.SpecialPriceCents < p.PriceCents),
-
-            // EffectivePriceCents:
+            // EffectivePriceCents
             (p.SpecialPriceCents != null)
                 && (p.SpecialStartsUtc == null || DateTime.UtcNow >= p.SpecialStartsUtc)
                 && (p.SpecialEndsUtc == null || DateTime.UtcNow <= p.SpecialEndsUtc)
                 && (p.SpecialPriceCents < p.PriceCents)
                 ? p.SpecialPriceCents!.Value
                 : p.PriceCents,
-
-            // EffectiveDiscountPercent:
+            // EffectiveDiscountPercent (rounded)
             ((p.SpecialPriceCents != null)
               && (p.SpecialStartsUtc == null || DateTime.UtcNow >= p.SpecialStartsUtc)
               && (p.SpecialEndsUtc == null || DateTime.UtcNow <= p.SpecialEndsUtc)
               && (p.SpecialPriceCents < p.PriceCents))
-                ? (int?)EF.Functions.NullableRound(((double)(p.PriceCents - p.SpecialPriceCents!) * 100.0) / p.PriceCents)
+                ? (int?)Math.Round(((double)(p.PriceCents - p.SpecialPriceCents!.Value) * 100.0) / p.PriceCents)
                 : null
         ));
 

@@ -27,15 +27,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         m.Entity<Product>()
             .HasIndex(p => new { p.IsFeatured, p.Active });
 
-    // Optional: guard rails
+        // ✅ CHECK constraints (EF Core 8+ style)
         m.Entity<Product>()
-            .Property(p => p.PriceCents)
-            .HasCheckConstraint("CK_Product_PriceCents_Positive", "\"PriceCents\" > 0");
-
-        m.Entity<Product>()
-            .Property(p => p.SpecialPercent)
-            .HasCheckConstraint("CK_Product_SpecialPercent_Range", "\"SpecialPercent\" IS NULL OR (\"SpecialPercent\" BETWEEN 1 AND 95)");
-
+        .ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Product_PriceCents_Positive", "\"PriceCents\" > 0");
+            t.HasCheckConstraint("CK_Product_SpecialPercent_Range",
+                "\"SpecialPercent\" IS NULL OR (\"SpecialPercent\" BETWEEN 1 AND 95)");
+        });
 
         // Category
         m.Entity<Category>()

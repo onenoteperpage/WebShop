@@ -10,6 +10,35 @@ namespace WebShop.Api.Controllers;
 [Route("api/[controller]")]
 public class CategoriesController(AppDbContext db) : ControllerBase
 {
+    // shared projection from Product -> ProductDto
+    private static IQueryable<ProductDto> ProjectToDto(IQueryable<Product> q) => q
+        .Select(p => new ProductDto(
+            p.Id,
+            p.Sku,
+            p.Name,
+            p.PriceCents,
+            p.ImageUrl,
+            p.CategoryId,
+            p.Category.Name,
+            p.IsFeatured,
+            (p.SpecialPriceCents != null)
+                && (p.SpecialStartsUtc == null || DateTime.UtcNow >= p.SpecialStartsUtc)
+                && (p.SpecialEndsUtc == null || DateTime.UtcNow <= p.SpecialEndsUtc)
+                && (p.SpecialPriceCents < p.PriceCents),
+            (p.SpecialPriceCents != null)
+                && (p.SpecialStartsUtc == null || DateTime.UtcNow >= p.SpecialStartsUtc)
+                && (p.SpecialEndsUtc == null || DateTime.UtcNow <= p.SpecialEndsUtc)
+                && (p.SpecialPriceCents < p.PriceCents)
+                ? p.SpecialPriceCents!.Value
+                : p.PriceCents,
+            ((p.SpecialPriceCents != null)
+              && (p.SpecialStartsUtc == null || DateTime.UtcNow >= p.SpecialStartsUtc)
+              && (p.SpecialEndsUtc == null || DateTime.UtcNow <= p.SpecialEndsUtc)
+              && (p.SpecialPriceCents < p.PriceCents))
+                ? (int?)Math.Round(((double)(p.PriceCents - p.SpecialPriceCents!.Value) * 100.0) / p.PriceCents)
+                : null
+        ));
+
     // GET: api/categories
     // -> list active categories with product counts
     [HttpGet]
@@ -82,7 +111,7 @@ public class CategoriesController(AppDbContext db) : ControllerBase
         return NoContent();
     }
 
-    // Products in category (slug) -> delegates to ProductsController route shape
+    // Products in category (slug)
     // GET: api/categories/{slug}/products
     [HttpGet("{slug}/products")]
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetProductsInCategory(string slug)
@@ -90,11 +119,10 @@ public class CategoriesController(AppDbContext db) : ControllerBase
         var cat = await db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Slug == slug && c.Active);
         if (cat is null) return NotFound();
 
-        var items = await db.Products
-            .AsNoTracking()
-            .Where(p => p.Active && p.CategoryId == cat.Id)
-            .OrderBy(p => p.Name)
-            .Select(p => new ProductDto(p.Id, p.Sku, p.Name, p.PriceCents, p.ImageUrl))
+        var items = await ProjectToDto(
+                db.Products.AsNoTracking()
+                    .Where(p => p.Active && p.CategoryId == cat.Id)
+                    .OrderBy(p => p.Name))
             .ToListAsync();
 
         return Ok(items);
