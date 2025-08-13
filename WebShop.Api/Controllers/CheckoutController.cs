@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Shop.Api.Data;
-using Shop.Api.Dtos;
-using Shop.Api.Models;
 using Stripe.Checkout;
+using WebShop.Api.Data;
+using WebShop.Api.Dtos;
+using WebShop.Api.Models;
 
 namespace Shop.Api.Controllers;
 

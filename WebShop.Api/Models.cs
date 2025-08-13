@@ -1,17 +1,31 @@
-namespace Shop.Api.Models;
+namespace WebShop.Api.Models;
 
 public class Product
 {
-    public int Id { get; private set; }
-    public string Sku { get; private set; }
-    public string Name { get; private set; }
-    public int PriceCents { get; private set; }
-    public string? ImageUrl { get; private set; }
-    public bool Active { get; private set; } = true;
+    public int Id { get; set; }
+    public string Sku { get; set; } = default!;
+    public Category Category { get; set; } = default!;
+    public string Name { get; set; } = default!;
+    public int PriceCents { get; set; }
+    public string? ImageUrl { get; set; }
+    public bool Active { get; set; } = true;
 
-    public Product(string sku, string name, int priceCents, string? imageUrl)
-        => (Sku, Name, PriceCents, ImageUrl) = (sku, name, priceCents, imageUrl);
+    // EF needs a parameterless ctor
+    public Product() { }
+
+    // Convenience ctor (optional)
+    public Product(string sku, Category category, string name, int priceCents, string? imageUrl, bool active = true)
+    {
+        Sku = sku;
+        Category = category;
+        Name = name;
+        PriceCents = priceCents;
+        ImageUrl = imageUrl;
+        Active = active;
+    }
 }
+
+public enum Category { TestCat, Alibarbar, HQD, BIMO, iGet, Fisco, Kuz, Groo, Relx, Pyro, Serein }
 
 public enum OrderStatus { Pending, Paid, Failed, Refunded }
 

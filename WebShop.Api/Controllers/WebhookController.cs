@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Shop.Api.Data;
-using Shop.Api.Models;
+using WebShop.Api.Data;
+using WebShop.Api.Models;
 
 namespace Shop.Api.Controllers;
 
@@ -25,7 +25,7 @@ public class WebhookController(AppDbContext db, IConfiguration cfg, ILogger<Webh
                 var order = await db.Orders.FirstOrDefaultAsync(o => o.StripeSessionId == session.Id);
                 if (order is not null)
                 {
-                    order.Status = OrderStatus.Paid;
+                    order.Status = (WebShop.Api.Models.OrderStatus)OrderStatus.Paid;
                     await db.SaveChangesAsync();
                 }
             }
