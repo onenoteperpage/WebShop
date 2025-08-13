@@ -1,0 +1,95 @@
+@page "/checkout"
+@inject WebShop.Web.Services.CartState Cart
+@inject WebShop.Web.Services.ApiClient Api
+@inject NavigationManager Nav
+
+<h1 class="h4 mb-3">Checkout</h1>
+
+@if (Cart.Lines.Count == 0)
+{
+    <p class="text-muted">Cart empty. <a href="/">Go back</a></p>
+}
+else
+{
+    <EditForm Model="@_model" OnValidSubmit="Submit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="_model.Email" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <InputText class="form-control" @bind-Value="_model.Name" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Shipping Address</label>
+            <InputTextArea class="form-control" @bind-Value="_model.Address" rows="3" />
+        </div>
+
+        <!-- Placeholder: shipping options will be fetched from API later -->
+        <div class="mb-3">
+            <label class="form-label">Shipping</label>
+            <select class="form-select" @bind="_model.ShippingOption">
+                <option value="standard">Standard (3-7 days)</option>
+                <option value="express">Express (1-3 days)</option>
+            </select>
+        </div>
+
+        <div class="d-flex align-items-center">
+            <div class="fw-bold">Total (items): $@((Cart.SubtotalCents/100.0M).ToString("0.00"))</div>
+            <button class="btn btn-success ms-auto" type="submit" disabled="@_busy">
+                @(_busy ? "Processing..." : "Place Order")
+            </button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private bool _busy;
+    private CheckoutModel _model = new();
+
+    private async Task Submit()
+    {
+        if (_busy) return;
+        _busy = true;
+
+        var payload = new WebShop.Web.Data.CreateOrderDto(
+            Email: _model.Email?.Trim() ?? "",
+            Name: _model.Name,
+            Address: _model.Address,
+            Lines: Cart.ToOrderLines()
+        );
+
+        var resp = await Api.CreateOrderAsync(payload);
+        _busy = false;
+
+        if (resp is null)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(resp.Url))
+        {
+            Nav.NavigateTo(resp.Url!, forceLoad: true);
+        }
+        else if (!string.IsNullOrWhiteSpace(resp.Oid))
+        {
+            Cart.Clear();
+            Nav.NavigateTo($"/success/{resp.Oid}");
+        }
+        else
+        {
+            Cart.Clear();
+            Nav.NavigateTo($"/success");
+        }
+    }
+
+    public class CheckoutModel
+    {
+        public string? Email { get; set; }
+        public string? Name { get; set; }
+        public string? Address { get; set; }
+        public string ShippingOption { get; set; } = "standard";
+    }
+}

@@ -1,0 +1,31 @@
+@inherits LayoutComponentBase
+@inject WebShop.Web.Services.CartState Cart
+@inject NavigationManager Nav
+
+<nav class="navbar bg-white border-bottom sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="/">Vape Shop</a>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="/track">Track</a>
+      <a class="btn btn-primary btn-sm position-relative" href="/cart">
+        Cart
+        <span class="badge bg-light text-dark ms-1">@Cart.Count</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-3">
+  @Body
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Cart.OnChange += StateHasChanged;
+    }
+    public void Dispose()
+    {
+        Cart.OnChange -= StateHasChanged;
+    }
+}

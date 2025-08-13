@@ -1,0 +1,55 @@
+@page "/track"
+@inject WebShop.Web.Services.ApiClient Api
+
+<h1 class="h4 mb-3">Track your orders</h1>
+
+<div class="row g-2 mb-3">
+  <div class="col-12">
+    <input class="form-control" @bind="_email" type="email" placeholder="you@example.com" />
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary w-100" @onclick="Find" disabled="@string.IsNullOrWhiteSpace(_email)">Find orders</button>
+  </div>
+</div>
+
+@if (_loading)
+{
+    <div class="text-muted">Loading…</div>
+}
+else if (_orders.Count == 0 && _searched)
+{
+    <div class="text-muted">No orders found.</div>
+}
+else if (_orders.Count > 0)
+{
+    <ul class="list-group">
+        @foreach (var o in _orders)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <div>
+                    <div class="fw-semibold">@o.PublicId</div>
+                    <div class="small text-muted">@o.CreatedUtc.ToLocalTime()</div>
+                </div>
+                <div class="text-end">
+                    <span class="badge @(o.Status == "Paid" ? "bg-success" : "bg-secondary")">@o.Status</span><br />
+                    <span class="fw-bold">$@((o.TotalCents/100.0M).ToString("0.00")) @o.Currency</span>
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private string _email = "";
+    private bool _loading = false;
+    private bool _searched = false;
+    private List<WebShop.Web.Data.OrderListItem> _orders = new();
+
+    private async Task Find()
+    {
+        _loading = true;
+        _searched = true;
+        _orders = await Api.GetOrdersByEmailAsync(_email.Trim());
+        _loading = false;
+    }
+}

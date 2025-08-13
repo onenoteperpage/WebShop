@@ -1,36 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>WebShop.Web</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.8">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
-    <PackageReference Include="Stripe.net" Version="48.4.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.8" />
+    <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="8.0.8" />
   </ItemGroup>
 
-</Project>
-
-
-<Project Sdk="Microsoft.NET.Sdk.Web">
-  <Target Name="KillRunningWebShop" BeforeTargets="Clean">
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-      &quot;$p = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'WebShop\.Web(\.dll|\.exe)' }; ^
-      if ($p) { $p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force } }&quot;"
-      ContinueOnError="true" />
-  </Target>
-</Project>
-<Project Sdk="Microsoft.NET.Sdk.Web">
-  <Target Name="KillRunningWebShop" BeforeTargets="Clean">
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-      &quot;$p = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'WebShop\.Web(\.dll|\.exe)' }; ^
-      if ($p) { $p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force } }&quot;"
-      ContinueOnError="true" />
-  </Target>
 </Project>

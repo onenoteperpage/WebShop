@@ -1,0 +1,17 @@
+@page "/success"
+@page "/success/{Oid}"
+
+<h1 class="h4">Thanks!</h1>
+@if (!string.IsNullOrWhiteSpace(Oid))
+{
+    <p>Your order was received. Reference: <strong>@Oid</strong></p>
+}
+else
+{
+    <p>Your order was received.</p>
+}
+<a class="btn btn-primary" href="/track">Track orders</a>
+
+@code {
+    [Parameter] public string? Oid { get; set; }
+}
